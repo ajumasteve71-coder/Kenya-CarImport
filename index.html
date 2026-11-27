@@ -2,1007 +2,1125 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#0b3d2e" />
-<title>KenyaImport — Car Import Cost Calculator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#021c16" />
+<title>KenyaImport — Kenya Car Import Cost Calculator</title>
 <style>
-  *, *::before, *::after { box-sizing: border-box; }
-  :root {
-    --green: #0b3d2e;
-    --green-2: #11624a;
-    --green-3: #1c8a68;
-    --mint: #e9f3ee;
-    --line: #d5e5dd;
-    --ink: #0d2119;
-    --muted: #5d7d70;
-    --amber: #b3701c;
+  /* ============================================================
+     RESET & BASE
+     ============================================================ */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color:#0a2e24;
+    background:#021c16;
+    min-height:100vh;
+    overflow-x:hidden;
+    line-height:1.5;
   }
-  html, body { margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: #f4f8f6;
-    color: var(--ink);
-    line-height: 1.45;
-    -webkit-text-size-adjust: 100%;
-  }
-  .wrap { max-width: 820px; margin: 0 auto; padding: 0 16px; }
+  img{display:block;max-width:100%}
 
-  /* ---------- header ---------- */
-  .hero {
-    background: linear-gradient(160deg, #0b3d2e 0%, #11624a 100%);
-    color: #fff;
-    padding: 26px 0 32px;
-  }
-  .brand { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
-  .brand span { color: #7fe0b6; }
-  .hero h1 { font-size: 25px; line-height: 1.15; margin: 14px 0 6px; letter-spacing: -0.02em; }
-  .hero p { margin: 0; font-size: 14px; color: #bfe4d4; }
+  /* ============================================================
+     LIVE WATER + CAR BACKGROUND
+     ============================================================ */
+  .bg-water,.bg-cars{position:fixed;inset:0;pointer-events:none;z-index:0}
 
-  /* ---------- cards ---------- */
-  .card {
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 16px;
-    margin: 14px 0;
+  /* --- animated water gradient + caustics --- */
+  .bg-water{
+    background:linear-gradient(165deg,#021c16 0%,#04362a 22%,#0a6a50 48%,#0a6a50 52%,#053b2c 78%,#021c16 100%);
+    background-size:100% 240%;
+    animation:waterShift 28s ease-in-out infinite;
   }
-  .card h2 {
-    font-size: 12px;
-    margin: 0 0 12px;
-    color: var(--green);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    font-weight: 800;
+  @keyframes waterShift{
+    0%,100%{background-position:50% 0%}
+    50%{background-position:50% 100%}
   }
-
-  /* ---------- fields ---------- */
-  .grid2 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 12px;
+  .bg-water::before{
+    content:"";position:absolute;inset:-30%;
+    background:
+      radial-gradient(circle at 18% 28%,rgba(127,240,198,.32),transparent 42%),
+      radial-gradient(circle at 78% 62%,rgba(18,163,122,.36),transparent 46%),
+      radial-gradient(circle at 42% 88%,rgba(127,240,198,.22),transparent 40%),
+      radial-gradient(circle at 88% 12%,rgba(143,211,255,.18),transparent 38%);
+    filter:blur(40px);
+    animation:caustics 18s ease-in-out infinite alternate;
   }
-  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
-  input, select {
-    width: 100%;
-    padding: 11px 12px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    font-size: 16px;
-    font-family: inherit;
-    color: var(--ink);
-    background: #fff;
-    -webkit-appearance: none;
-    appearance: none;
-    min-width: 0;
+  @keyframes caustics{
+    0%{transform:translate3d(-4%,-3%,0) scale(1.05) rotate(0deg)}
+    100%{transform:translate3d(5%,4%,0) scale(1.20) rotate(4deg)}
   }
-  select {
-    background-image: linear-gradient(45deg, transparent 50%, var(--green) 50%),
-                      linear-gradient(135deg, var(--green) 50%, transparent 50%);
-    background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
-    background-size: 5px 5px, 5px 5px;
-    background-repeat: no-repeat;
-    padding-right: 34px;
-  }
-  input:focus, select:focus {
-    outline: 2px solid var(--green-3);
-    outline-offset: 1px;
-    border-color: var(--green-3);
-  }
-  .note { font-size: 12px; color: var(--muted); margin: 12px 0 0; }
-  .note strong { color: var(--green); }
-
-  /* ---------- buttons ---------- */
-  .btn {
-    display: block;
-    width: 100%;
-    padding: 14px;
-    border-radius: 12px;
-    border: none;
-    font-size: 16px;
-    font-weight: 700;
-    font-family: inherit;
-    cursor: pointer;
-    text-align: center;
-    text-decoration: none;
-    margin: 14px 0;
-    transition: transform 0.06s ease, opacity 0.15s ease;
-  }
-  .btn:active { transform: scale(0.99); }
-  .btn.primary { background: var(--green); color: #fff; }
-  .btn.ghost { background: #fff; color: var(--green); border: 1.5px solid var(--green); }
-
-  /* ---------- total card ---------- */
-  .total-card {
-    background: linear-gradient(160deg, #0b3d2e 0%, #11624a 100%);
-    border: none;
-    color: #fff;
-    padding: 20px 16px;
-  }
-  .total-card .label {
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    font-weight: 700;
-    color: #a8d8c5;
-  }
-  .total-kes {
-    font-size: 34px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-    margin-top: 6px;
-    word-break: break-word;
-  }
-  .total-usd { font-size: 15px; color: #bfe4d4; margin-top: 4px; }
-
-  /* ---------- tables ---------- */
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { padding: 9px 0; text-align: left; border-bottom: 1px solid #eef5f1; vertical-align: top; }
-  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 10px; }
-  thead th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-  tr.info td { color: var(--muted); font-size: 13px; }
-  tr.sub td { font-weight: 800; color: var(--green); }
-  tr.total td {
-    font-weight: 800;
-    color: var(--green);
-    font-size: 15px;
-    border-top: 2px solid var(--green);
-    border-bottom: none;
-    padding-top: 12px;
-  }
-  tr.hi td { background: #f2faf6; }
-
-  /* ---------- stats ---------- */
-  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .stat { background: var(--mint); border-radius: 12px; padding: 12px; min-width: 0; }
-  .stat .k {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-    font-weight: 800;
-  }
-  .stat .v {
-    font-size: 19px;
-    font-weight: 800;
-    color: var(--green);
-    letter-spacing: -0.02em;
-    margin: 3px 0;
-    word-break: break-word;
+  .bg-water::after{
+    content:"";position:absolute;inset:0;
+    background:
+      repeating-radial-gradient(circle at 30% 40%,rgba(255,255,255,.03) 0 2px,transparent 2px 6px),
+      linear-gradient(180deg,rgba(2,20,15,.08),rgba(2,20,15,.68));
   }
 
-  /* ---------- chart ---------- */
-  #chart { display: block; width: 100%; }
-
-  /* ---------- modal ---------- */
-  .modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(8, 30, 23, 0.55);
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    z-index: 50;
-    padding: 0;
+  /* --- rotating real-car photos (low opacity, watery feel) --- */
+  .bg-cars{overflow:hidden}
+  .car-slide{
+    position:absolute;
+    inset:0;
+    background-position:center;
+    background-repeat:no-repeat;
+    background-size:contain;
+    opacity:0;
+    transition:opacity 1.6s ease-in-out;
+    filter:blur(1.5px) saturate(0.7) brightness(0.55);
+    mix-blend-mode:soft-light;
+    transform:scale(1.06);
+    animation:carFloat 16s ease-in-out infinite alternate;
   }
-  .modal[hidden] { display: none; }
-  .modal-card {
-    background: #fff;
-    width: 100%;
-    max-width: 520px;
-    border-radius: 18px 18px 0 0;
-    padding: 20px 18px 26px;
-    max-height: 92vh;
-    overflow: auto;
-    position: relative;
-  }
-  @media (min-width: 620px) {
-    .modal { align-items: center; padding: 20px; }
-    .modal-card { border-radius: 18px; }
-  }
-  .modal-card h2 { font-size: 20px; margin: 0 0 4px; color: var(--green); letter-spacing: -0.02em; }
-  .modal-card .hint { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
-  .close {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: none;
-    background: var(--mint);
-    color: var(--green);
-    font-size: 20px;
-    line-height: 1;
-    cursor: pointer;
-    font-family: inherit;
-  }
-  .summary {
-    background: var(--mint);
-    border-radius: 12px;
-    padding: 12px;
-    font-size: 13px;
-    color: var(--green);
-    margin: 14px 0;
-    white-space: pre-line;
-    line-height: 1.5;
+  .car-slide.active{opacity:0.34}
+  @keyframes carFloat{
+    0%{transform:scale(1.06) translateX(-1.2%)}
+    100%{transform:scale(1.12) translateX(1.2%)}
   }
 
-  /* ---------- footer ---------- */
-  footer {
-    padding: 8px 16px 44px;
-    color: var(--muted);
-    font-size: 12.5px;
+  @media (prefers-reduced-motion: reduce){
+    .bg-water,.bg-water::before,.car-slide{animation:none !important}
+    .car-slide{transition:none}
+    .car-slide.active{opacity:0.22}
   }
-  footer strong { color: var(--green); }
-  footer .tiny { font-size: 11.5px; margin-top: 10px; color: #7b978c; }
-  footer p { margin: 8px 0; }
+
+  /* ============================================================
+     LAYOUT
+     ============================================================ */
+  .wrap{position:relative;z-index:2;max-width:1200px;margin:0 auto;padding:16px 14px 48px}
+  @media (min-width:600px){.wrap{padding:22px 20px 56px}}
+
+  header{padding:20px 0 18px;text-align:center;color:#fff}
+  header .brand{
+    display:inline-flex;align-items:center;gap:8px;
+    margin-bottom:8px;font-size:.72rem;font-weight:800;letter-spacing:.12em;
+    text-transform:uppercase;color:#7ff0c6;
+  }
+  header .brand .line{width:28px;height:2px;background:#7ff0c6;border-radius:2px}
+  header h1{
+    font-size:clamp(1.75rem,5.6vw,2.75rem);font-weight:800;letter-spacing:-.03em;
+    text-shadow:0 4px 24px rgba(0,0,0,.35);line-height:1.1;
+  }
+  header h1 span{color:#7ff0c6}
+  header p{
+    margin:8px auto 0;max-width:620px;color:rgba(255,255,255,.82);
+    font-size:.9rem;line-height:1.55;
+  }
+
+  main{
+    display:grid;gap:16px;grid-template-columns:1fr;align-items:start;
+  }
+  @media (min-width:980px){
+    main{grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:20px}
+  }
+
+  /* ============================================================
+     CARDS
+     ============================================================ */
+  .card{
+    background:rgba(255,255,255,.975);
+    border-radius:22px;
+    padding:18px 16px;
+    box-shadow:0 20px 48px rgba(0,0,0,.32);
+    border:1px solid rgba(255,255,255,.7);
+    backdrop-filter:blur(8px);
+  }
+  @media (min-width:600px){.card{padding:24px}}
+
+  .card-title{
+    margin:0 0 14px;font-size:.76rem;text-transform:uppercase;letter-spacing:.11em;
+    color:#0e7357;font-weight:800;display:flex;align-items:center;gap:8px;
+  }
+  .card-title::before{
+    content:"";width:18px;height:3px;border-radius:2px;
+    background:linear-gradient(90deg,#12a37a,#7ff0c6);display:inline-block;
+  }
+  .card-title.mt{margin-top:24px}
+
+  /* ============================================================
+     FORM
+     ============================================================ */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:380px){.grid2{grid-template-columns:1fr}}
+
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;min-width:0}
+  .field label{
+    font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5b7d70;
+  }
+  input,select{
+    font:inherit;font-size:1rem;padding:13px 14px;border-radius:14px;
+    border:1.5px solid #d7e5df;background:#fff;color:#0a2e24;width:100%;min-width:0;
+    appearance:none;-webkit-appearance:none;transition:border-color .15s,box-shadow .15s;
+  }
+  select{
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%235b7d70' stroke-width='2' stroke-linecap='round'/></svg>");
+    background-repeat:no-repeat;background-position:right 14px center;padding-right:38px;
+  }
+  input:focus,select:focus{
+    outline:none;border-color:#12a37a;box-shadow:0 0 0 4px rgba(18,163,122,.16);
+  }
+  input[type=number]{font-variant-numeric:tabular-nums}
+
+  .hint{
+    margin:-6px 0 16px;font-size:.73rem;line-height:1.5;color:#6b8b7f;
+  }
+  .hint strong{color:#0e7357}
+
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font:inherit;font-weight:800;font-size:.95rem;padding:15px 16px;
+    border-radius:16px;border:none;cursor:pointer;width:100%;text-align:center;
+    transition:transform .12s ease,box-shadow .12s ease,background .15s ease;
+  }
+  .btn:active{transform:translateY(1px) scale(.995)}
+  .btn-primary{
+    background:linear-gradient(135deg,#0e7357,#12a37a 60%,#22b98c);color:#fff;
+    box-shadow:0 10px 24px rgba(18,163,122,.38);
+  }
+  .btn-primary:hover{box-shadow:0 14px 30px rgba(18,163,122,.46)}
+  .btn-ghost{background:#eaf6f1;color:#0e7357;border:1.5px solid #cfe9df}
+  .btn-ghost:hover{background:#dff1e9}
+  .btn-wa{
+    background:linear-gradient(135deg,#0c8f5f,#25d366);color:#fff;
+    box-shadow:0 10px 24px rgba(37,211,102,.32);margin-top:18px;
+  }
+  .btn-wa:hover{box-shadow:0 14px 30px rgba(37,211,102,.42)}
+
+  /* ============================================================
+     RESULTS
+     ============================================================ */
+  .res-head{
+    display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:space-between;
+    padding-bottom:18px;margin-bottom:4px;border-bottom:2px solid #eaf4ef;
+  }
+  .eyebrow{
+    font-size:.7rem;font-weight:800;letter-spacing:.10em;text-transform:uppercase;
+    color:#5b7d70;margin-bottom:5px;
+  }
+  .big{
+    font-size:clamp(1.75rem,7.2vw,2.65rem);font-weight:800;letter-spacing:-.03em;
+    line-height:1.02;color:#0b3d2e;font-variant-numeric:tabular-nums;word-break:break-word;
+  }
+  .usd-line{
+    margin-top:5px;font-size:.92rem;font-weight:700;color:#12a37a;font-variant-numeric:tabular-nums;
+  }
+  .pills{display:flex;gap:10px;flex-wrap:wrap}
+  .pill{
+    background:linear-gradient(160deg,#f0faf5,#e2f5ec);border:1.5px solid #d0ebdf;
+    border-radius:16px;padding:10px 14px;min-width:100px;text-align:center;
+  }
+  .pill span{
+    display:block;font-size:1.2rem;font-weight:800;color:#0e7357;
+    font-variant-numeric:tabular-nums;line-height:1.1;
+  }
+  .pill small{
+    display:block;font-size:.64rem;color:#6b8b7f;font-weight:700;
+    letter-spacing:.04em;text-transform:uppercase;margin-top:3px;
+  }
+
+  .group-h{
+    font-size:.68rem;font-weight:800;letter-spacing:.10em;text-transform:uppercase;
+    color:#0e7357;margin:22px 0 4px;padding-bottom:7px;border-bottom:1.5px solid #e3f1ea;
+  }
+  .row{
+    display:flex;justify-content:space-between;align-items:flex-start;gap:14px;
+    padding:12px 0;border-bottom:1px dashed #e2eee9;font-size:.92rem;
+  }
+  .row:last-child{border-bottom:none}
+  .row .lbl{color:#1d4438;font-weight:600;line-height:1.35}
+  .row .lbl em{
+    display:block;font-style:normal;font-size:.72rem;color:#84a396;font-weight:600;margin-top:3px;
+  }
+  .row .v{
+    font-weight:800;font-variant-numeric:tabular-nums;color:#0b3d2e;white-space:nowrap;
+  }
+  .row.sub{font-size:.84rem;padding:9px 0}
+  .row.sub .lbl,.row.sub .v{color:#5b7d70;font-weight:600}
+  .row.emphasis{
+    background:#f1faf6;border:1.5px solid #cdeade;border-radius:14px;
+    padding:14px;margin-top:10px;border-bottom:1.5px solid #cdeade;
+  }
+  .row.emphasis .v{color:#0e7357;font-size:1.05rem}
+
+  .row.total{
+    margin-top:18px;padding:18px;border-radius:18px;border:none;
+    background:linear-gradient(135deg,#0b3d2e,#0e7357 55%,#12a37a);
+    color:#fff;box-shadow:0 16px 34px rgba(11,61,46,.30);align-items:center;
+  }
+  .row.total .lbl{color:rgba(255,255,255,.94);font-size:.92rem;font-weight:700}
+  .row.total .lbl em{color:rgba(255,255,255,.72);font-size:.76rem}
+  .row.total .v{color:#fff;font-size:1.3rem;font-weight:800}
+
+  /* ============================================================
+     WHAT-IF TABLE
+     ============================================================ */
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:4px}
+  table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:320px}
+  th,td{
+    padding:11px 8px;text-align:right;border-bottom:1px solid #e8f2ed;
+    font-variant-numeric:tabular-nums;
+  }
+  th{
+    font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;color:#5b7d70;font-weight:800;
+  }
+  th:first-child,td:first-child{text-align:left}
+  tr.hl{background:#f1faf6}
+  tr.hl td{font-weight:800;color:#0e7357}
+  td.usd{color:#5b7d70}
+
+  /* ============================================================
+     CHART
+     ============================================================ */
+  .chart-wrap{display:flex;flex-direction:column;align-items:center;gap:20px;margin-top:8px}
+  .canvas-holder{width:100%;max-width:300px;margin:0 auto;flex:0 0 auto}
+  canvas{display:block;margin:0 auto}
+  .legend{list-style:none;margin:0;padding:0;width:100%;flex:1 1 auto}
+  .legend li{
+    display:flex;align-items:center;gap:10px;padding:9px 0;
+    border-bottom:1px dashed #e8f2ed;font-size:.86rem;
+  }
+  .legend li:last-child{border-bottom:none}
+  .dot{width:12px;height:12px;border-radius:4px;flex:0 0 auto}
+  .lg-label{flex:1 1 auto;color:#1d4438;font-weight:600}
+  .lg-val{
+    font-weight:800;color:#0b3d2e;font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .lg-val em{font-style:normal;color:#84a396;font-weight:700;font-size:.76rem;margin-left:6px}
+  @media (min-width:540px){
+    .chart-wrap{flex-direction:row;align-items:flex-start;gap:24px}
+    .canvas-holder{width:260px;max-width:260px;margin:0}
+  }
+
+  /* ============================================================
+     FOOTER
+     ============================================================ */
+  footer{
+    position:relative;z-index:2;max-width:1200px;margin:0 auto;
+    padding:24px 16px 48px;color:rgba(255,255,255,.76);font-size:.8rem;line-height:1.55;
+  }
+  footer .note{
+    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
+    border-radius:16px;padding:16px 18px;backdrop-filter:blur(8px);
+  }
+  footer strong{color:#fff}
+  footer .tiny{display:block;margin-top:10px;font-size:.72rem;color:rgba(255,255,255,.56)}
+  footer .tiny code{background:rgba(255,255,255,.12);padding:1px 6px;border-radius:5px;font-size:.7rem}
+
+  /* ============================================================
+     MODAL
+     ============================================================ */
+  .modal{
+    position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
+    padding:16px;background:rgba(2,20,15,.76);backdrop-filter:blur(4px);
+  }
+  .modal.open{display:flex}
+  .modal .card{
+    width:100%;max-width:480px;max-height:92vh;overflow-y:auto;
+    animation:pop .18s ease-out;
+  }
+  @keyframes pop{from{transform:scale(.96);opacity:.6}to{transform:scale(1);opacity:1}}
+  .modal h3{margin:0 0 4px;font-size:1.22rem;color:#0b3d2e}
+  .modal p.sub{margin:0 0 16px;font-size:.82rem;color:#6b8b7f;line-height:1.45}
+  textarea{
+    font:inherit;font-size:.85rem;width:100%;padding:13px;border-radius:14px;
+    border:1.5px solid #d7e5df;background:#f7fcf9;color:#1d4438;
+    resize:vertical;min-height:140px;line-height:1.55;
+  }
+  textarea:focus{outline:none;border-color:#12a37a;box-shadow:0 0 0 4px rgba(18,163,122,.16)}
+  .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+
+  /* ============================================================
+     UTILITY
+     ============================================================ */
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>
 </head>
 <body>
 
-<header class="hero">
-  <div class="wrap">
-    <div class="brand">Kenya<span>Import</span></div>
-    <h1>Know the real cost before you import</h1>
-    <p>Landed cost in KSh, with every KRA tax, on one screen.</p>
-  </div>
-</header>
+<!-- ===== LIVE WATER + CAR BACKGROUND ===== -->
+<div class="bg-water" aria-hidden="true"></div>
+<div class="bg-cars" id="bgCars" aria-hidden="true"></div>
 
-<main class="wrap" id="calc">
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="line"></span> KenyaImport <span class="line"></span></div>
+    <h1>Know the <span>true cost</span> before you import.</h1>
+    <p>Pick a car, adjust the numbers, and see every KRA tax and clearance fee in Kenyan shillings — instantly.</p>
+  </header>
 
-  <section class="card">
-    <h2>1 · The car</h2>
-    <div class="grid2">
-      <div class="field">
-        <label for="makeSel">Make</label>
-        <select id="makeSel"></select>
-      </div>
-      <div class="field">
-        <label for="modelSel">Model</label>
-        <select id="modelSel"></select>
-      </div>
-      <div class="field">
-        <label for="yearSel">Year of manufacture</label>
-        <select id="yearSel"></select>
-      </div>
-      <div class="field">
-        <label for="crsp">KRA CRSP value (KSh)</label>
-        <input id="crsp" type="number" inputmode="numeric" step="1" />
-      </div>
-    </div>
-    <p class="note">
-      CRSP is pre-filled from a <strong>sample table</strong> — replace it with the official
-      KRA CRSP figure for your exact car.
-    </p>
-  </section>
+  <main>
+    <!-- ===================== LEFT: FORM ===================== -->
+    <section class="card" id="form-card">
+      <h2 class="card-title">Car details</h2>
 
-  <section class="card">
-    <h2>2 · Engine</h2>
-    <div class="grid2">
-      <div class="field">
-        <label for="engineCc">Engine size (cc)</label>
-        <input id="engineCc" type="number" inputmode="numeric" step="any" />
-      </div>
-      <div class="field">
-        <label for="fuelSel">Fuel type</label>
-        <select id="fuelSel">
-          <option value="petrol">Petrol</option>
-          <option value="diesel">Diesel</option>
-          <option value="hybrid">Hybrid</option>
-          <option value="electric">Electric</option>
-        </select>
-      </div>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>3 · Purchase &amp; shipping (USD)</h2>
-    <div class="grid2">
-      <div class="field">
-        <label for="priceUsd">Car price FOB (USD)</label>
-        <input id="priceUsd" type="number" inputmode="decimal" step="any" />
-      </div>
-      <div class="field">
-        <label for="fx">USD → KES rate</label>
-        <input id="fx" type="number" inputmode="decimal" step="any" />
-      </div>
-      <div class="field">
-        <label for="shipUsd">Shipping (USD)</label>
-        <input id="shipUsd" type="number" inputmode="decimal" step="any" />
-      </div>
-      <div class="field">
-        <label for="insPct">Marine insurance (% of car price)</label>
-        <input id="insPct" type="number" inputmode="decimal" step="any" />
-      </div>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>4 · Local fees (KSh)</h2>
-    <div class="grid2">
-      <div class="field">
-        <label for="feeClearing">Clearing agent</label>
-        <input id="feeClearing" type="number" inputmode="numeric" step="any" />
-      </div>
-      <div class="field">
-        <label for="feePort">Port charges</label>
-        <input id="feePort" type="number" inputmode="numeric" step="any" />
-      </div>
-      <div class="field">
-        <label for="feeKebs">KEBS fees</label>
-        <input id="feeKebs" type="number" inputmode="numeric" step="any" />
-      </div>
-      <div class="field">
-        <label for="feeNtsa">NTSA registration</label>
-        <input id="feeNtsa" type="number" inputmode="numeric" step="any" />
-      </div>
-      <div class="field">
-        <label for="feeTransport">Local transport</label>
-        <input id="feeTransport" type="number" inputmode="numeric" step="any" />
-      </div>
-    </div>
-    <p class="note">
-      These are <strong>placeholder defaults</strong>. Get real quotes from your clearing agent.
-    </p>
-  </section>
-
-  <button class="btn ghost" id="exampleBtn" type="button">
-    Try the example: 2024 Mercedes GLC 300
-  </button>
-
-  <section id="results">
-    <div class="card total-card">
-      <div class="label">Estimated landed cost</div>
-      <div class="total-kes" id="totalKes">KSh 0</div>
-      <div class="total-usd" id="totalUsd">≈ USD 0</div>
-    </div>
-
-    <div class="card">
-      <h2>Where the money goes</h2>
-      <canvas id="chart"></canvas>
-    </div>
-
-    <div class="card">
-      <h2>Key numbers</h2>
-      <div class="stats">
-        <div class="stat">
-          <div class="k">Total KRA taxes</div>
-          <div class="v" id="statTax">—</div>
-          <div class="k" id="statTaxPct">—</div>
+      <div class="grid2">
+        <div class="field">
+          <label for="make">Make</label>
+          <select id="make"></select>
         </div>
-        <div class="stat">
-          <div class="k">Cost multiple</div>
-          <div class="v" id="statMultiple">—</div>
-          <div class="k">vs car purchase price</div>
+        <div class="field">
+          <label for="model">Model</label>
+          <select id="model"></select>
         </div>
       </div>
-    </div>
 
-    <div class="card">
-      <h2>Full breakdown</h2>
-      <table>
-        <tbody id="breakdown"></tbody>
-      </table>
-    </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="year">Year of manufacture</label>
+          <select id="year"></select>
+        </div>
+        <div class="field">
+          <label for="fuel">Fuel type</label>
+          <select id="fuel">
+            <option value="petrol">Petrol</option>
+            <option value="diesel">Diesel</option>
+            <option value="hybrid">Hybrid</option>
+            <option value="electric">Electric</option>
+          </select>
+        </div>
+      </div>
 
-    <div class="card">
-      <h2>What if the car price changes?</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Change</th>
-            <th class="num">FOB (USD)</th>
-            <th class="num">Landed (KSh)</th>
-          </tr>
-        </thead>
-        <tbody id="whatif"></tbody>
-      </table>
-    </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="cc">Engine size (cc)</label>
+          <input id="cc" type="number" min="0" step="1" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label for="crsp">KRA CRSP (KSh)</label>
+          <input id="crsp" type="number" min="0" step="1000" inputmode="numeric" />
+        </div>
+      </div>
+      <p class="hint">
+        CRSP is pre-filled from a <strong>sample table</strong> (values marked <strong>sample only</strong>).
+        Replace with the official KRA CRSP list. Always editable.
+      </p>
 
-    <button class="btn primary" id="quoteBtn" type="button">
-      Get a quote from an import agent
-    </button>
-  </section>
-</main>
+      <h2 class="card-title mt">Price &amp; shipping</h2>
 
-<footer class="wrap">
-  <p>
+      <div class="grid2">
+        <div class="field">
+          <label for="priceUsd">Car price FOB (USD)</label>
+          <input id="priceUsd" type="number" min="0" step="100" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label for="fx">USD → KES rate</label>
+          <input id="fx" type="number" min="0" step="0.1" inputmode="decimal" />
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="shipUsd">Shipping (USD)</label>
+          <input id="shipUsd" type="number" min="0" step="50" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label for="insPct">Marine insurance (% of car price)</label>
+          <input id="insPct" type="number" min="0" step="0.1" inputmode="decimal" />
+        </div>
+      </div>
+
+      <h2 class="card-title mt">Clearing &amp; registration (KSh)</h2>
+      <p class="hint" style="margin-top:-8px">
+        These five are <strong>editable placeholders</strong> — ask your agent for real figures.
+      </p>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="clearing">Clearing agent</label>
+          <input id="clearing" type="number" min="0" step="1000" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label for="port">Port charges</label>
+          <input id="port" type="number" min="0" step="1000" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label for="kebs">KEBS fees</label>
+          <input id="kebs" type="number" min="0" step="1000" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label for="ntsa">NTSA registration</label>
+          <input id="ntsa" type="number" min="0" step="1000" inputmode="numeric" />
+        </div>
+        <div class="field" style="grid-column:1 / -1">
+          <label for="transport">Local transport</label>
+          <input id="transport" type="number" min="0" step="1000" inputmode="numeric" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-ghost" id="exampleBtn">Load example</button>
+        <button type="button" class="btn btn-ghost" id="resetBtn">Reset</button>
+      </div>
+    </section>
+
+    <!-- ===================== RIGHT: RESULTS ===================== -->
+    <section class="card" id="results-card">
+      <div class="res-head">
+        <div>
+          <div class="eyebrow">Estimated landed cost</div>
+          <div class="big" id="totalKsh">KSh 0</div>
+          <div class="usd-line" id="totalUsd">USD 0</div>
+        </div>
+        <div class="pills">
+          <div class="pill"><span id="taxPct">0%</span><small>taxes of total</small></div>
+          <div class="pill"><span id="multiple">0.0×</span><small>vs car price</small></div>
+        </div>
+      </div>
+
+      <div class="rows" id="rows"></div>
+
+      <h2 class="card-title mt">Where the money goes</h2>
+      <div class="chart-wrap">
+        <div class="canvas-holder"><canvas id="chart" width="300" height="300"></canvas></div>
+        <ul class="legend" id="legend"></ul>
+      </div>
+
+      <h2 class="card-title mt">What if the car price changes?</h2>
+      <div class="table-wrap">
+        <table id="whatif">
+          <thead>
+            <tr><th>Change</th><th>Car price (USD)</th><th>Total landed (KSh)</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top:10px">
+        KRA taxes here are based on the CRSP, not on what you paid for the car, so a cheaper
+        car does not automatically mean lower duty.
+      </p>
+
+      <button type="button" class="btn btn-wa" id="quoteBtn">Get a quote from an import agent</button>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="note">
     <strong>Estimates only.</strong> KRA assesses each car at the port, so final taxes may differ.
     Confirm with a licensed clearing agent before paying a deposit.
-  </p>
-  <p class="tiny">
-    All rates, the CRSP table and the fee defaults are constants at the top of this file.
-    The CRSP figures shipped with this app are <strong>SAMPLE values</strong>, not the official
-    KRA CRSP list. Values marked PLACEHOLDER must be verified before you rely on them.
-  </p>
+    <span class="tiny">
+      CRSP values and the KSh fee defaults in this page are <strong>sample placeholders</strong>, not official figures.
+      Tax rates are stored in the <code>RATES</code> constant at the top of the file.
+      Background car photos are illustrative and sourced from Wikimedia Commons.
+    </span>
+  </div>
 </footer>
 
-<!-- ======================= QUOTE MODAL ======================= -->
-<div class="modal" id="modal" hidden>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <button class="close" id="closeModal" type="button" aria-label="Close">×</button>
-    <h2 id="modalTitle">Get a quote</h2>
-    <p class="hint">We'll open WhatsApp with your car details already filled in.</p>
-
-    <div class="grid2">
+<!-- ===================== QUOTE MODAL ===================== -->
+<div class="modal" id="quoteModal" role="dialog" aria-modal="true" aria-labelledby="quoteTitle">
+  <div class="card">
+    <h3 id="quoteTitle">Get a quote from an import agent</h3>
+    <p class="sub">Your car details are pre-filled below. Tapping send opens WhatsApp with the message ready to go.</p>
+    <form id="quoteForm">
       <div class="field">
         <label for="qName">Your name</label>
-        <input id="qName" type="text" autocomplete="name" placeholder="e.g. John Doe." />
+        <input id="qName" type="text" required autocomplete="name" placeholder="e.g. Brian Otieno" />
       </div>
       <div class="field">
         <label for="qPhone">Your WhatsApp number</label>
-        <input id="qPhone" type="tel" autocomplete="tel" placeholder="e.g. 0712 345 678" />
+        <input id="qPhone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="e.g. 0712 345 678" />
       </div>
-    </div>
-
-    <div class="summary" id="qSummary"></div>
-
-    <a class="btn primary" id="waLink" href="#" target="_blank" rel="noopener">Open WhatsApp</a>
-    <p class="note" style="text-align:center;">
-      Nothing is sent until you press the button above.
-    </p>
+      <div class="field">
+        <label for="qDetails">Car &amp; estimate (edit if you like)</label>
+        <textarea id="qDetails" rows="8"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="closeModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Send on WhatsApp</button>
+      </div>
+    </form>
   </div>
 </div>
 
 <script>
-(function () {
-  'use strict';
+/* ============================================================================
+   KenyaImport — all rates, tables and placeholders are in this block.
+   EDIT EVERYTHING HERE WHEN THE RULES OR YOUR DATA CHANGE.
+   ============================================================================ */
 
-  /* =====================================================================
-     1. CONFIG — EDIT EVERYTHING IN THIS BLOCK
-     ===================================================================== */
+/* ---- 1. WhatsApp destination -------------------------------------------------
+   PLACEHOLDER: replace with your agent's real number.
+   International format, digits only, no "+" and no spaces. e.g. "254712345678"  */
+const WHATSAPP_NUMBER = "254769949771"; // <-- CHANGE BEFORE LAUNCH
 
-  // PLACEHOLDER — the import agent's WhatsApp number.
-  // International format, digits only, no "+" and no spaces.
-  var WHATSAPP_NUMBER = '254769949771';
+/* ---- 2. Reference year used to work out the age of the car ------------------
+   Age = REFERENCE_YEAR - year of manufacture (minimum 1).
+   Set this to the current calendar year, and update it every January.          */
+const REFERENCE_YEAR = 2026;
 
-  // The year treated as "this year" when working out a car's age for the
-  // KRA depreciation table. Update it each January.
-  // Pinned to 2025 so the built-in Example (a 2024 car) reproduces the
-  // 20% depreciation used in the reference check.
-  var ASSESSMENT_YEAR = 2025;
+/* ---- 3. KRA rates ---------------------------------------------------------- */
+const RATES = {
+  importDuty: 0.35,           // 35% of customs value
+  vat: 0.16,                  // 16% of (customs value + duty + excise)
+  rdl: 0.02,                  // Railway Development Levy, 2% of customs value
+  idf: 0.025,                 // Import Declaration Fee, 2.5% of customs value
 
-  // KRA tax rates. Verify against the current Finance Act / KRA guidance.
-  var KRA_RATES = {
-    importDuty: 0.35,        // 35% of customs value
-    vat: 0.16,               // 16% of (customs value + import duty + excise duty)
-    rdl: 0.02,               // Railway Development Levy — 2% of customs value
-    idf: 0.025,              // Import Declaration Fee — 2.5% of customs value
-    exciseByFuel: {          // Excise duty on (customs value + import duty)
-      petrol: 0.25,
-      diesel: 0.25,
-      hybrid: 0.25,          // PLACEHOLDER — verify
-      electric: 0.10         // PLACEHOLDER — electric is lower, verify exact rate
-    }
+  // Excise rate per fuel type, applied to (customs value + import duty).
+  // Electric is set lower — VERIFY the current figure with KRA / your agent.
+  excise: { petrol: 0.25, diesel: 0.25, hybrid: 0.25, electric: 0.10 },
+
+  // Factors used to strip the taxes built into the CRSP.
+  // customs value = depreciated CRSP / (1.16 × 1.25 × 1.35 × 1.25)
+  // Calibrated so the reference case reproduces KRA's numbers
+  // (customs value ≈ KSh 6,657,578). Adjust if your agent unwinds differently.
+  crspUnwind: [1.16, 1.25, 1.35, 1.25]
+};
+
+/* ---- 4. Depreciation by age of the car ------------------------------------- */
+const DEPRECIATION_TABLE = [
+  { minAge: 1, maxAge: 1, rate: 0.20 },  // 1 year old  → 20%
+  { minAge: 2, maxAge: 2, rate: 0.30 },  // 2 years old → 30%
+  { minAge: 3, maxAge: 3, rate: 0.40 },  // 3 years old → 40%
+  { minAge: 4, maxAge: 4, rate: 0.45 },  // 4 years old → 45%
+  { minAge: 5, maxAge: 5, rate: 0.50 },  // 5 years old → 50%
+  { minAge: 6, maxAge: 999, rate: 0.55 } // 6+ years    → 55%
+];
+
+/* ---- 5. Editable defaults -------------------------------------------------- */
+const DEFAULTS = {
+  priceUsd: 15000,       // PLACEHOLDER default FOB price
+  fx: 129.9,             // USD → KES
+  shippingUsd: 2200,     // shipping / freight
+  insurancePct: 1,       // marine insurance, % of car price
+  clearing: 60000,       // PLACEHOLDER
+  port: 45000,           // PLACEHOLDER
+  kebs: 25000,           // PLACEHOLDER
+  ntsa: 20000,           // PLACEHOLDER
+  transport: 30000       // PLACEHOLDER
+};
+
+/* ---- 6. Expanded CRSP table -------------------------------------------------
+   ⚠ SAMPLE VALUES ONLY — these are placeholder retail prices, NOT the official
+   KRA CRSP list. Replace each `crsp` with the real figure from the current
+   KRA CRSP schedule before you let anyone rely on this page.
+
+   Where a real 2025 CRSP figure was found in public reports, it is used and
+   marked `sample: false`; otherwise the value is an estimate marked
+   `sample: true`.                                                              */
+const CRSP_TABLE = [
+  // ========== TOYOTA ==========
+  { make: "Toyota", model: "Land Cruiser Prado 2.8D", cc: 2755, fuel: "diesel", crsp: 12500000, sample: true },
+  { make: "Toyota", model: "Land Cruiser 300 3.3D", cc: 3346, fuel: "diesel", crsp: 18838437, sample: true },
+  { make: "Toyota", model: "Harrier 2.0", cc: 1986, fuel: "petrol", crsp: 6800000, sample: true },
+  { make: "Toyota", model: "Harrier 2.5 Hybrid", cc: 2487, fuel: "hybrid", crsp: 7600000, sample: true },
+  { make: "Toyota", model: "RAV4 2.0", cc: 1987, fuel: "petrol", crsp: 5400000, sample: true },
+  { make: "Toyota", model: "Hilux Double Cab 2.4D", cc: 2393, fuel: "diesel", crsp: 6200000, sample: true },
+  { make: "Toyota", model: "Fielder 1.5", cc: 1496, fuel: "petrol", crsp: 3123014, sample: false },
+  { make: "Toyota", model: "Axio 1.5", cc: 1497, fuel: "petrol", crsp: 2600000, sample: true },
+  { make: "Toyota", model: "Premio 1.8", cc: 1798, fuel: "petrol", crsp: 3200000, sample: true },
+  { make: "Toyota", model: "Vitz 1.0", cc: 996, fuel: "petrol", crsp: 3440622, sample: false },
+  { make: "Toyota", model: "Passo 1.0", cc: 996, fuel: "petrol", crsp: 2632444, sample: false },
+  { make: "Toyota", model: "Probox 1.5", cc: 1496, fuel: "petrol", crsp: 2200000, sample: true },
+  { make: "Toyota", model: "Noah 2.0", cc: 1986, fuel: "petrol", crsp: 4800000, sample: true },
+  { make: "Toyota", model: "Alphard 2.5", cc: 2493, fuel: "petrol", crsp: 9500000, sample: true },
+  { make: "Toyota", model: "Crown 2.5 Hybrid", cc: 2487, fuel: "hybrid", crsp: 8200000, sample: true },
+
+  // ========== MERCEDES-BENZ ==========
+  { make: "Mercedes", model: "C200 2.0", cc: 1999, fuel: "petrol", crsp: 7500000, sample: true },
+  { make: "Mercedes", model: "C300 2.0", cc: 1999, fuel: "petrol", crsp: 8500000, sample: true },
+  { make: "Mercedes", model: "GLC 300 4MATIC Coupe", cc: 1999, fuel: "petrol", crsp: 20362827, sample: false }, // reference test case
+  { make: "Mercedes", model: "GLC 250 4MATIC", cc: 1991, fuel: "petrol", crsp: 12000000, sample: true },
+  { make: "Mercedes", model: "GLC 220d 4MATIC", cc: 1991, fuel: "diesel", crsp: 12000000, sample: true },
+  { make: "Mercedes", model: "GLE 450 4MATIC", cc: 2999, fuel: "hybrid", crsp: 15500000, sample: true },
+  { make: "Mercedes", model: "GLE 53 AMG", cc: 2999, fuel: "hybrid", crsp: 12635836, sample: true },
+  { make: "Mercedes", model: "GLA 250", cc: 1991, fuel: "petrol", crsp: 6800000, sample: true },
+  { make: "Mercedes", model: "GLB 250", cc: 1991, fuel: "petrol", crsp: 7200000, sample: true },
+  { make: "Mercedes", model: "E250 2.0", cc: 1999, fuel: "petrol", crsp: 9800000, sample: true },
+  { make: "Mercedes", model: "E300 2.0", cc: 1999, fuel: "petrol", crsp: 10800000, sample: true },
+  { make: "Mercedes", model: "S450 4MATIC", cc: 2999, fuel: "petrol", crsp: 18500000, sample: true },
+  { make: "Mercedes", model: "G-Class G63 AMG", cc: 3982, fuel: "petrol", crsp: 28000000, sample: true },
+  { make: "Mercedes", model: "CLA 200", cc: 1332, fuel: "petrol", crsp: 6200000, sample: true },
+  { make: "Mercedes", model: "B180", cc: 1332, fuel: "petrol", crsp: 5800000, sample: true },
+
+  // ========== SUBARU ==========
+  { make: "Subaru", model: "Forester 2.0", cc: 1995, fuel: "petrol", crsp: 5100000, sample: true },
+  { make: "Subaru", model: "Outback 2.5", cc: 2498, fuel: "petrol", crsp: 6400000, sample: true },
+  { make: "Subaru", model: "XV 2.0", cc: 1995, fuel: "petrol", crsp: 4600000, sample: true },
+  { make: "Subaru", model: "Impreza 1.6", cc: 1600, fuel: "petrol", crsp: 3400000, sample: true },
+  { make: "Subaru", model: "Legacy 2.5", cc: 2498, fuel: "petrol", crsp: 4200000, sample: true },
+
+  // ========== NISSAN ==========
+  { make: "Nissan", model: "X-Trail 2.0", cc: 1997, fuel: "petrol", crsp: 4900000, sample: true },
+  { make: "Nissan", model: "X-Trail 2.0 Hybrid", cc: 1997, fuel: "hybrid", crsp: 5600000, sample: true },
+  { make: "Nissan", model: "Note 1.2", cc: 1198, fuel: "petrol", crsp: 2300000, sample: true },
+  { make: "Nissan", model: "Note e-Power 1.2", cc: 1198, fuel: "hybrid", crsp: 2800000, sample: true },
+  { make: "Nissan", model: "Navara 2.5D", cc: 2488, fuel: "diesel", crsp: 6900000, sample: true },
+  { make: "Nissan", model: "Serena 2.0", cc: 1997, fuel: "petrol", crsp: 3800000, sample: true },
+  { make: "Nissan", model: "Sylphy 1.8", cc: 1798, fuel: "petrol", crsp: 3100000, sample: true },
+
+  // ========== MAZDA ==========
+  { make: "Mazda", model: "CX-5 2.0", cc: 1998, fuel: "petrol", crsp: 6839016, sample: false },
+  { make: "Mazda", model: "CX-5 2.2D", cc: 2191, fuel: "diesel", crsp: 7200000, sample: true },
+  { make: "Mazda", model: "Demio 1.3", cc: 1298, fuel: "petrol", crsp: 2100000, sample: true },
+  { make: "Mazda", model: "Axela 1.5", cc: 1496, fuel: "petrol", crsp: 2800000, sample: true },
+  { make: "Mazda", model: "Mazda3 1.5", cc: 1496, fuel: "petrol", crsp: 3200000, sample: true },
+  { make: "Mazda", model: "CX-3 1.5", cc: 1496, fuel: "petrol", crsp: 3600000, sample: true },
+
+  // ========== HONDA ==========
+  { make: "Honda", model: "CR-V 1.5T", cc: 1498, fuel: "petrol", crsp: 5600000, sample: true },
+  { make: "Honda", model: "CR-V 2.0 Hybrid", cc: 1993, fuel: "hybrid", crsp: 6200000, sample: true },
+  { make: "Honda", model: "Vezel 1.5 Hybrid", cc: 1497, fuel: "hybrid", crsp: 3600000, sample: true },
+  { make: "Honda", model: "Fit 1.3", cc: 1317, fuel: "petrol", crsp: 2400000, sample: true },
+  { make: "Honda", model: "Civic 1.5T", cc: 1498, fuel: "petrol", crsp: 4200000, sample: true },
+
+  // ========== SUZUKI ==========
+  { make: "Suzuki", model: "Swift 1.2", cc: 1197, fuel: "petrol", crsp: 1900000, sample: true },
+  { make: "Suzuki", model: "Vitara 1.5", cc: 1462, fuel: "petrol", crsp: 2900000, sample: true },
+  { make: "Suzuki", model: "Alto 0.8", cc: 796, fuel: "petrol", crsp: 1207236, sample: false },
+
+  // ========== VOLKSWAGEN ==========
+  { make: "Volkswagen", model: "Polo 1.0", cc: 999, fuel: "petrol", crsp: 2500000, sample: true },
+  { make: "Volkswagen", model: "Golf 1.4", cc: 1395, fuel: "petrol", crsp: 3200000, sample: true },
+  { make: "Volkswagen", model: "Tiguan 1.4", cc: 1395, fuel: "petrol", crsp: 4800000, sample: true },
+  { make: "Volkswagen", model: "Arteon", cc: 1395, fuel: "petrol", crsp: 4800000, sample: true }
+];
+
+/* ============================================================================
+   NOTHING BELOW THIS LINE NEEDS EDITING FOR NORMAL USE
+   ============================================================================ */
+
+/* ---------- tiny helpers ---------- */
+const $ = (sel) => document.querySelector(sel);
+const nfK = new Intl.NumberFormat("en-KE", { maximumFractionDigits: 0 });
+const nfU = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const ksh = (n) => "KSh " + nfK.format(Math.round(n || 0));
+const usd = (n) => "USD " + nfU.format(Math.round(n || 0));
+const num = (v) => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---------- depreciation lookup ---------- */
+function depreciationFor(age) {
+  const row = DEPRECIATION_TABLE.find(r => age >= r.minAge && age <= r.maxAge);
+  return row ? row.rate : 0.55;
+}
+
+/* ---------- THE CALCULATION ---------- */
+function calc(i) {
+  const age = Math.max(1, REFERENCE_YEAR - i.year);
+  const depRate = depreciationFor(age);
+
+  const depreciatedCrsp = i.crsp * (1 - depRate);
+  const unwind = RATES.crspUnwind.reduce((a, b) => a * b, 1);
+  const customsValue = depreciatedCrsp / unwind;
+
+  const duty = customsValue * RATES.importDuty;
+
+  const exciseRate = (RATES.excise[i.fuel] !== undefined) ? RATES.excise[i.fuel] : RATES.excise.petrol;
+  const excise = (customsValue + duty) * exciseRate;
+
+  const vat = (customsValue + duty + excise) * RATES.vat;
+  const rdl = customsValue * RATES.rdl;
+  const idf = customsValue * RATES.idf;
+
+  const totalTax = duty + excise + vat + rdl + idf;
+
+  const carKsh = i.priceUsd * i.fx;
+  const shipKsh = i.shipUsd * i.fx;
+  const insurance = carKsh * (i.insPct / 100);
+  const other = i.clearing + i.port + i.kebs + i.ntsa + i.transport;
+
+  const total = carKsh + shipKsh + insurance + totalTax + other;
+
+  return {
+    age, depRate, depreciatedCrsp, customsValue,
+    duty, excise, exciseRate, vat, rdl, idf, totalTax,
+    carKsh, shipKsh, insurance, other, total,
+    fx: i.fx, priceUsd: i.priceUsd, shipUsd: i.shipUsd, insPct: i.insPct,
+    clearing: i.clearing, port: i.port, kebs: i.kebs, ntsa: i.ntsa, transport: i.transport
   };
+}
 
-  // PLACEHOLDER — "retail loading".
-  // The KRA CRSP is a retail (tax-inclusive) price, so the customs value is
-  // found by dividing the depreciated CRSP by the taxes baked into it:
-  //     divisor = (1 + duty) × (1 + excise) × (1 + VAT) × (1 + retailLoading)
-  // With the rates above this gives 1.35 × 1.25 × 1.16 × 1.25 = 2.446875,
-  // which reproduces the reference check in the brief.
-  // Verify the official KRA de-taxation method before launch.
-  var CRSP_RETAIL_LOADING = 0.25;
-
-  // Depreciation applied to the CRSP, by age in years.
-  // Key 6 means "6 years and over".
-  var DEPRECIATION_BY_AGE = {
-    1: 0.20,
-    2: 0.30,
-    3: 0.40,
-    4: 0.45,
-    5: 0.50,
-    6: 0.55
+/* ---------- read the form ---------- */
+function readInputs() {
+  return {
+    make: $("#make").value,
+    model: $("#model").value,
+    year: parseInt($("#year").value, 10) || REFERENCE_YEAR,
+    crsp: num($("#crsp").value),
+    cc: num($("#cc").value),
+    fuel: $("#fuel").value,
+    priceUsd: num($("#priceUsd").value),
+    fx: num($("#fx").value) || DEFAULTS.fx,
+    shipUsd: num($("#shipUsd").value),
+    insPct: num($("#insPct").value),
+    clearing: num($("#clearing").value),
+    port: num($("#port").value),
+    kebs: num($("#kebs").value),
+    ntsa: num($("#ntsa").value),
+    transport: num($("#transport").value)
   };
+}
 
-  // PLACEHOLDER defaults for local fees, in KSh. Replace with real quotes.
-  var DEFAULT_FEES = {
-    clearingAgent: 60000,
-    portCharges: 55000,
-    kebs: 25000,
-    ntsaRegistration: 12000,
-    localTransport: 20000
-  };
+/* ---------- form population ---------- */
+function fillMakes() {
+  const makes = [...new Set(CRSP_TABLE.map(c => c.make))].sort();
+  $("#make").innerHTML =
+    makes.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("") +
+    `<option value="Other">Other</option>`;
+}
 
-  // Defaults for the USD side.
-  var DEFAULT_USD = {
-    fxRate: 129.9,
-    shipping: 2200,
-    insurancePct: 1,
-    carPrice: 25000
-  };
+function fillModels(make) {
+  const list = CRSP_TABLE.filter(c => c.make === make);
+  const opts = list.map(c => `<option value="${esc(c.model)}">${esc(c.model)}</option>`).join("");
+  $("#model").innerHTML = opts + `<option value="Other">Other / enter CRSP manually</option>`;
+}
 
-  // PLACEHOLDER CRSP TABLE — SAMPLE VALUES ONLY.
-  // Replace every number below with the official KRA CRSP for the model,
-  // year and variant. Format: crsp (KSh), cc, fuel.
-  var CRSP_TABLE = {
-    Toyota: {
-      'Harrier (XU60)':       { crsp: 6800000,  cc: 2000, fuel: 'petrol' },
-      'Land Cruiser Prado TX':{ crsp: 12500000, cc: 2800, fuel: 'diesel' },
-      'Axio':                 { crsp: 2600000,  cc: 1500, fuel: 'petrol' },
-      'Premio':               { crsp: 3100000,  cc: 1800, fuel: 'petrol' },
-      'RAV4':                 { crsp: 6200000,  cc: 2000, fuel: 'petrol' },
-     'LX600':                  { crsp: 12500000, cc: 2800, fuel: 'diesel' },
-      'Land Cruiser 300':     { crsp: 22000000, cc: 3500, fuel: 'diesel' }
-    },
-    Mercedes: {
-      'C200':                 { crsp: 9800000,  cc: 2000, fuel: 'petrol' },
-      'GLC 300 4MATIC Coupe': { crsp: 20362827, cc: 2000, fuel: 'petrol' },
-      'E250':                 { crsp: 12400000, cc: 2000, fuel: 'petrol' },
-      'GLE400d':              { crsp: 20362827, cc: 2000, fuel: 'diesel' },
-      'GLC220d':             { crsp: 20362827, cc: 2000, fuel: 'diesel' },
-      'GLC53':             { crsp: 20362827, cc: 2000, fuel: 'petrol' }
-    },
-    Subaru: {
-      'Forester':             { crsp: 5400000,  cc: 2000, fuel: 'petrol' },
-      'Outback':              { crsp: 6900000,  cc: 2500, fuel: 'petrol' },
-      'Impreza':              { crsp: 3300000,  cc: 1600, fuel: 'petrol' },
-     'Legacy':              { crsp: 3300000,  cc: 1600, fuel: 'petrol' }
-    },
-    Nissan: {
-      'X-Trail':              { crsp: 5600000,  cc: 2000, fuel: 'petrol' },
-      'Note':                 { crsp: 2400000,  cc: 1200, fuel: 'petrol' }
-    },
-    Mazda: {
-      'CX-5':                 { crsp: 6100000,  cc: 2000, fuel: 'petrol' },
-      'Demio':                { crsp: 2200000,  cc: 1300, fuel: 'petrol' },
-      'CX-3':                 { crsp: 6100000,  cc: 1500, fuel: 'petrol' },
-      'Atenza':                 { crsp: 6100000,  cc: 1500, fuel: 'petrol' },
-      'Axela':                 { crsp: 2200000,  cc:  1300, fuel: 'petrol' }
-    },
-    Honda: {
-      'Fit':                  { crsp: 2300000,  cc: 1300, fuel: 'petrol' },
-      'Vezel':                { crsp: 3400000,  cc: 1500, fuel: 'petrol' }
-    }
-  };
+function fillYears() {
+  const years = [];
+  for (let y = 2026; y >= 2019; y--) years.push(y);
+  $("#year").innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join("");
+}
 
-  /* =====================================================================
-     2. HELPERS
-     ===================================================================== */
+function applyModel() {
+  const make = $("#make").value;
+  const model = $("#model").value;
+  const row = CRSP_TABLE.find(c => c.make === make && c.model === model);
+  if (!row) return; // "Other" — leave the CRSP field alone
+  $("#crsp").value = row.crsp;
+  $("#cc").value = row.cc;
+  $("#fuel").value = row.fuel;
+}
 
-  function $(id) { return document.getElementById(id); }
+/* ---------- rotating real-car background ---------- */
+const CAR_IMAGES = [
+  // Wikimedia Commons (illustrative, freely licensed)
+  "https://commons.wikimedia.org/wiki/Special:FilePath/2013_Toyota_Harrier_01.jpg?width=900",
+  "https://commons.wikimedia.org/wiki/Special:FilePath/Mercedes_GLC.jpg?width=900",
+  "https://commons.wikimedia.org/wiki/Special:FilePath/2017_Subaru_Forester_(MY17)_wagon_(2017-11-18)_01.jpg?width=900",
+  "https://commons.wikimedia.org/wiki/Special:FilePath/2014_Nissan_X-Trail_(T32)_ST_2WD_wagon_(16443678976).jpg?width=900",
+  "https://commons.wikimedia.org/wiki/Special:FilePath/2018_Mazda_CX-5_(KF)_GT_AWD_wagon_(2018-09-28)_01.jpg?width=900",
+  "https://commons.wikimedia.org/wiki/Special:FilePath/HONDA_CR-V_HYBRID_FIFTH_GENERATION_China_(8)_(cropped).jpg?width=900",
+  "https://commons.wikimedia.org/wiki/Special:FilePath/2025_Nissan_X-Trail_Nismo_Advanced_Package_e-4ORCE.jpg?width=900",
+  "https://commons.wikimedia.org/wiki/Special:FilePath/2019_Mazda_CX-5_SE-L_NAV%2B_Diesel_2.2_Front.jpg?width=900"
+];
 
-  function num(id) {
-    var v = parseFloat($(id).value);
-    return isFinite(v) ? v : 0;
-  }
+function buildCarBackground() {
+  const layer = $("#bgCars");
+  if (!layer) return;
+  layer.innerHTML = "";
+  CAR_IMAGES.forEach((url, idx) => {
+    const div = document.createElement("div");
+    div.className = "car-slide" + (idx === 0 ? " active" : "");
+    div.style.backgroundImage = `url("${url}")`;
+    layer.appendChild(div);
+  });
 
-  function fmtNum(n) {
-    if (!isFinite(n)) n = 0;
-    return Math.round(n).toLocaleString('en-US');
-  }
+  let current = 0;
+  const slides = layer.querySelectorAll(".car-slide");
+  if (!slides.length) return;
 
-  function fmtKes(n) { return 'KSh ' + fmtNum(n); }
-  function fmtUsd(n) { return 'USD ' + fmtNum(n); }
+  setInterval(() => {
+    slides[current].classList.remove("active");
+    current = (current + 1) % slides.length;
+    slides[current].classList.add("active");
+  }, 7000); // rotate every 7 seconds
+}
 
-  function pct(rate) {
-    return (rate * 100).toFixed(rate * 100 % 1 === 0 ? 0 : 1) + '%';
-  }
+/* ---------- rendering ---------- */
+function rowHTML(label, sub, value, cls) {
+  return `<div class="row ${cls || ""}">
+      <span class="lbl">${label}${sub ? `<em>${sub}</em>` : ""}</span>
+      <span class="v">${value}</span>
+    </div>`;
+}
+function groupHTML(title) {
+  return `<div class="group-h">${title}</div>`;
+}
 
-  function roundRect(ctx, x, y, w, h, r) {
-    r = Math.min(r, h / 2, w / 2);
-    if (w <= 0 || h <= 0) return;
+function render() {
+  const i = readInputs();
+  const d = calc(i);
+
+  /* headline numbers */
+  $("#totalKsh").textContent = ksh(d.total);
+  $("#totalUsd").textContent = usd(d.total / (d.fx || 1));
+  $("#taxPct").textContent = d.total > 0 ? ((d.totalTax / d.total) * 100).toFixed(1) + "%" : "0%";
+  $("#multiple").textContent = d.carKsh > 0 ? (d.total / d.carKsh).toFixed(2) + "×" : "—";
+
+  /* breakdown */
+  const dutyPct = (RATES.importDuty * 100).toFixed(0);
+  const vatPct = (RATES.vat * 100).toFixed(0);
+  const rdlPct = (RATES.rdl * 100).toFixed(0);
+  const idfPct = (RATES.idf * 100).toFixed(1);
+  const excPct = (d.exciseRate * 100).toFixed(0);
+
+  let html = "";
+  html += groupHTML("Vehicle &amp; shipping");
+  html += rowHTML("Car price (FOB)", usd(d.priceUsd), ksh(d.carKsh));
+  html += rowHTML("Shipping / freight", usd(d.shipUsd), ksh(d.shipKsh));
+  html += rowHTML("Marine insurance", d.insPct.toFixed(2) + "% of car price", ksh(d.insurance));
+
+  html += groupHTML("KRA taxes (on customs value)");
+  html += rowHTML("Depreciated CRSP", `${d.age} yr old · ${(d.depRate * 100).toFixed(0)}% depreciation applied`, ksh(d.depreciatedCrsp), "sub");
+  html += rowHTML("Customs value", "Depreciated CRSP with built-in taxes removed", ksh(d.customsValue), "sub");
+  html += rowHTML(`Import duty (${dutyPct}%)`, "", ksh(d.duty));
+  html += rowHTML(`Excise duty (${excPct}%)`, `${d.exciseRate * 100}% of (customs value + import duty)`, ksh(d.excise));
+  html += rowHTML(`VAT (${vatPct}%)`, "", ksh(d.vat));
+  html += rowHTML(`Railway Development Levy (${rdlPct}%)`, "", ksh(d.rdl));
+  html += rowHTML(`Import Declaration Fee (${idfPct}%)`, "", ksh(d.idf));
+  html += rowHTML("Total KRA tax", "Sum of the five taxes above", ksh(d.totalTax), "emphasis");
+
+  html += groupHTML("Clearing &amp; registration");
+  html += rowHTML("Clearing agent", "", ksh(d.clearing));
+  html += rowHTML("Port charges", "", ksh(d.port));
+  html += rowHTML("KEBS fees", "", ksh(d.kebs));
+  html += rowHTML("NTSA registration", "", ksh(d.ntsa));
+  html += rowHTML("Local transport", "", ksh(d.transport));
+
+  html += `<div class="row total">
+      <span class="lbl">Total landed cost<em>${usd(d.total / (d.fx || 1))} at ${d.fx} KSh/USD</em></span>
+      <span class="v">${ksh(d.total)}</span>
+    </div>`;
+
+  $("#rows").innerHTML = html;
+
+  /* chart */
+  const parts = [
+    { label: "Car price",          value: d.carKsh,    color: "#0b3d2e" },
+    { label: "Shipping",           value: d.shipKsh,   color: "#12a37a" },
+    { label: "Marine insurance",   value: d.insurance, color: "#57c9a4" },
+    { label: "KRA taxes",          value: d.totalTax,  color: "#f4b740" },
+    { label: "Clearing & other",   value: d.other,     color: "#8fd3ff" }
+  ];
+  drawChart(parts, d.total > 0 ? (d.totalTax / d.total * 100) : 0);
+
+  $("#legend").innerHTML = parts.map(p => {
+    const pct = d.total > 0 ? (p.value / d.total * 100) : 0;
+    return `<li>
+        <span class="dot" style="background:${p.color}"></span>
+        <span class="lg-label">${p.label}</span>
+        <span class="lg-val">${ksh(p.value)}<em>${pct.toFixed(0)}%</em></span>
+      </li>`;
+  }).join("");
+
+  /* what-if */
+  const steps = [-20, -10, 0, 10, 20];
+  let body = "";
+  steps.forEach(p => {
+    const price = d.priceUsd * (1 + p / 100);
+    const alt = calc(Object.assign({}, i, { priceUsd: price }));
+    body += `<tr class="${p === 0 ? "hl" : ""}">
+        <td>${p > 0 ? "+" : ""}${p}%</td>
+        <td class="usd">${nfU.format(Math.round(price))}</td>
+        <td>${nfK.format(Math.round(alt.total))}</td>
+      </tr>`;
+  });
+  $("#whatif tbody").innerHTML = body;
+}
+
+/* ---------- donut chart (plain canvas) ---------- */
+function drawChart(parts, taxPct) {
+  const canvas = $("#chart");
+  if (!canvas) return;
+  const holder = canvas.parentElement;
+  const dpr = window.devicePixelRatio || 1;
+  const cssSize = Math.max(150, Math.min(holder.clientWidth || 280, 300));
+
+  canvas.style.width = cssSize + "px";
+  canvas.style.height = cssSize + "px";
+  canvas.width = Math.round(cssSize * dpr);
+  canvas.height = Math.round(cssSize * dpr);
+
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssSize, cssSize);
+
+  const cx = cssSize / 2, cy = cssSize / 2;
+  const R = cssSize * 0.44;
+  const r = cssSize * 0.27;
+
+  const total = parts.reduce((s, p) => s + p.value, 0);
+  let angle = -Math.PI / 2;
+
+  if (total <= 0) {
     ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-
-  /* =====================================================================
-     3. FORM SET-UP
-     ===================================================================== */
-
-  var OTHER_MODEL = '__other__';
-
-  function initForm() {
-    var makeSel = $('makeSel');
-    Object.keys(CRSP_TABLE).forEach(function (make) {
-      makeSel.add(new Option(make, make));
-    });
-
-    var yearSel = $('yearSel');
-    for (var y = 2026; y >= 2019; y--) {
-      yearSel.add(new Option(y, y));
-    }
-    yearSel.value = '2021';
-
-    // USD / fee defaults
-    $('fx').value = DEFAULT_USD.fxRate;
-    $('shipUsd').value = DEFAULT_USD.shipping;
-    $('insPct').value = DEFAULT_USD.insurancePct;
-    $('priceUsd').value = DEFAULT_USD.carPrice;
-
-    $('feeClearing').value = DEFAULT_FEES.clearingAgent;
-    $('feePort').value = DEFAULT_FEES.portCharges;
-    $('feeKebs').value = DEFAULT_FEES.kebs;
-    $('feeNtsa').value = DEFAULT_FEES.ntsaRegistration;
-    $('feeTransport').value = DEFAULT_FEES.localTransport;
-
-    fillModels();
-  }
-
-  function fillModels() {
-    var make = $('makeSel').value;
-    var modelSel = $('modelSel');
-    var models = CRSP_TABLE[make] || {};
-
-    modelSel.innerHTML = '';
-    Object.keys(models).forEach(function (m) {
-      modelSel.add(new Option(m, m));
-    });
-    modelSel.add(new Option('Other / not listed', OTHER_MODEL));
-
-    var first = Object.keys(models)[0];
-    if (first) modelSel.value = first;
-
-    applyModelDefaults();
-  }
-
-  function applyModelDefaults() {
-    var make = $('makeSel').value;
-    var model = $('modelSel').value;
-    var rec = (CRSP_TABLE[make] || {})[model];
-
-    if (rec) {
-      $('crsp').value = rec.crsp;
-      $('engineCc').value = rec.cc;
-      $('fuelSel').value = rec.fuel;
-    }
-    recalc();
-  }
-
-  /* =====================================================================
-     4. THE CALCULATION
-     ===================================================================== */
-
-  function readInputs() {
-    return {
-      make: $('makeSel').value,
-      model: $('modelSel').value,
-      year: parseInt($('yearSel').value, 10) || ASSESSMENT_YEAR,
-      crsp: num('crsp'),
-      cc: num('engineCc'),
-      fuel: $('fuelSel').value,
-      fobUsd: num('priceUsd'),
-      fx: num('fx') > 0 ? num('fx') : 1,
-      shipUsd: num('shipUsd'),
-      insPct: num('insPct'),
-      clearing: num('feeClearing'),
-      port: num('feePort'),
-      kebs: num('feeKebs'),
-      ntsa: num('feeNtsa'),
-      transport: num('feeTransport')
-    };
-  }
-
-  function calculate(inp, fobOverride) {
-    var fob = (typeof fobOverride === 'number') ? fobOverride : inp.fobUsd;
-
-    // --- age & depreciation -------------------------------------------
-    var age = Math.max(0, ASSESSMENT_YEAR - inp.year);
-    var depRate = 0;
-    if (age >= 1) {
-      depRate = DEPRECIATION_BY_AGE[Math.min(age, 6)];
-    }
-    var depCrsp = inp.crsp * (1 - depRate);
-
-    // --- customs value (CRSP with built-in taxes removed) --------------
-    var exciseRate = (KRA_RATES.exciseByFuel[inp.fuel] !== undefined)
-      ? KRA_RATES.exciseByFuel[inp.fuel]
-      : KRA_RATES.exciseByFuel.petrol;
-
-    var divisor = (1 + KRA_RATES.importDuty) *
-                  (1 + exciseRate) *
-                  (1 + KRA_RATES.vat) *
-                  (1 + CRSP_RETAIL_LOADING);
-
-    var customs = divisor > 0 ? depCrsp / divisor : 0;
-
-    // --- KRA taxes -----------------------------------------------------
-    var duty   = customs * KRA_RATES.importDuty;
-    var excise = (customs + duty) * exciseRate;
-    var vat    = (customs + duty + excise) * KRA_RATES.vat;
-    var rdl    = customs * KRA_RATES.rdl;
-    var idf    = customs * KRA_RATES.idf;
-    var kraTotal = duty + excise + vat + rdl + idf;
-
-    // --- other landed-cost items ---------------------------------------
-    var fobKes  = fob * inp.fx;
-    var shipKes = inp.shipUsd * inp.fx;
-    var insKes  = fob * (inp.insPct / 100) * inp.fx;
-    var feesTotal = inp.clearing + inp.port + inp.kebs + inp.ntsa + inp.transport;
-
-    var landed = fobKes + shipKes + insKes + kraTotal + feesTotal;
-
-    return {
-      age: age,
-      depRate: depRate,
-      depCrsp: depCrsp,
-      exciseRate: exciseRate,
-      divisor: divisor,
-      customs: customs,
-      duty: duty,
-      excise: excise,
-      vat: vat,
-      rdl: rdl,
-      idf: idf,
-      kraTotal: kraTotal,
-      fobKes: fobKes,
-      shipKes: shipKes,
-      insKes: insKes,
-      feesTotal: feesTotal,
-      landed: landed,
-      fob: fob,
-      fx: inp.fx,
-      shipUsd: inp.shipUsd
-    };
-  }
-
-  /* =====================================================================
-     5. RENDER
-     ===================================================================== */
-
-  function recalc() {
-    var inp = readInputs();
-    var c = calculate(inp);
-
-    /* ---- headline ---- */
-    $('totalKes').textContent = fmtKes(c.landed);
-    $('totalUsd').textContent = '≈ ' + fmtUsd(inp.fx > 0 ? c.landed / inp.fx : 0);
-
-    /* ---- key numbers ---- */
-    var taxShare = c.landed > 0 ? (c.kraTotal / c.landed) * 100 : 0;
-    var multiple = c.fobKes > 0 ? c.landed / c.fobKes : 0;
-
-    $('statTax').textContent = fmtNum(c.kraTotal);
-    $('statTaxPct').textContent = taxShare.toFixed(1) + '% of landed cost';
-    $('statMultiple').textContent = multiple.toFixed(2) + '×';
-
-    /* ---- full breakdown ---- */
-    var depLabel = (c.age <= 0)
-      ? 'Depreciated CRSP (no depreciation — current year)'
-      : 'Depreciated CRSP (−' + pct(c.depRate) + ' for ' + c.age +
-        ' year' + (c.age === 1 ? '' : 's') + ')';
-
-    var rows = [
-      { label: 'CRSP (KRA value, as entered)', v: inp.crsp, cls: 'info' },
-      { label: depLabel, v: c.depCrsp, cls: 'info' },
-      { label: 'Customs value (built-in taxes removed ÷ ' + c.divisor.toFixed(4) + ')',
-        v: c.customs, cls: 'info' },
-
-      { label: 'Import duty (' + pct(KRA_RATES.importDuty) + ')', v: c.duty },
-      { label: 'Excise duty (' + pct(c.exciseRate) + ' of customs + duty)', v: c.excise },
-      { label: 'VAT (' + pct(KRA_RATES.vat) + ')', v: c.vat },
-      { label: 'Railway Development Levy (' + pct(KRA_RATES.rdl) + ')', v: c.rdl },
-      { label: 'Import Declaration Fee (' + pct(KRA_RATES.idf) + ')', v: c.idf },
-      { label: 'Total KRA taxes', v: c.kraTotal, cls: 'sub hi' },
-
-      { label: 'Car price FOB (USD ' + fmtNum(c.fob) + ' @ ' + c.fx + ')', v: c.fobKes },
-      { label: 'Shipping (USD ' + fmtNum(c.shipUsd) + ')', v: c.shipKes },
-      { label: 'Marine insurance (' + inp.insPct + '% of car price)', v: c.insKes },
-      { label: 'Clearing agent', v: inp.clearing },
-      { label: 'Port charges', v: inp.port },
-      { label: 'KEBS fees', v: inp.kebs },
-      { label: 'NTSA registration', v: inp.ntsa },
-      { label: 'Local transport', v: inp.transport }
-    ];
-
-    var html = rows.map(function (r) {
-      return '<tr class="' + (r.cls || '') + '">' +
-             '<td>' + r.label + '</td>' +
-             '<td class="num">' + fmtNum(r.v) + '</td>' +
-             '</tr>';
-    }).join('');
-
-    html += '<tr class="total"><td>Total landed cost</td>' +
-            '<td class="num">' + fmtNum(c.landed) + '</td></tr>';
-
-    $('breakdown').innerHTML = html;
-
-    /* ---- what-if table ---- */
-    var steps = [-20, -15, -10, -5, 0, 5, 10, 15, 20];
-    var wi = steps.map(function (p) {
-      var fob = inp.fobUsd * (1 + p / 100);
-      var r = calculate(inp, fob);
-      var label = (p === 0 ? 'As entered' : (p > 0 ? '+' : '') + p + '%');
-      return '<tr class="' + (p === 0 ? 'sub' : '') + '">' +
-             '<td>' + label + '</td>' +
-             '<td class="num">$' + fmtNum(fob) + '</td>' +
-             '<td class="num">' + fmtNum(r.landed) + '</td>' +
-             '</tr>';
-    }).join('');
-    $('whatif').innerHTML = wi;
-
-    /* ---- chart ---- */
-    drawChart([
-      { label: 'Car price (FOB)', value: c.fobKes, color: '#0b3d2e' },
-      { label: 'Shipping + insurance', value: c.shipKes + c.insKes, color: '#1c8a68' },
-      { label: 'KRA taxes', value: c.kraTotal, color: '#b3701c' },
-      { label: 'Clearing + fees', value: c.feesTotal, color: '#8dc2ab' }
-    ]);
-  }
-
-  /* =====================================================================
-     6. CHART (plain canvas, no libraries)
-     ===================================================================== */
-
-  function drawChart(parts) {
-    var canvas = $('chart');
-    if (!canvas) return;
-
-    var total = parts.reduce(function (s, p) { return s + p.value; }, 0) || 1;
-    var max = Math.max.apply(null, parts.map(function (p) { return p.value; })) || 1;
-
-    var dpr = window.devicePixelRatio || 1;
-    var cssW = canvas.clientWidth || canvas.parentElement.clientWidth || 300;
-    var rowH = 46;
-    var cssH = parts.length * rowH;
-
-    canvas.width = Math.round(cssW * dpr);
-    canvas.height = Math.round(cssH * dpr);
-    canvas.style.height = cssH + 'px';
-
-    var ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, cssW, cssH);
-
-    parts.forEach(function (p, i) {
-      var y = i * rowH;
-
-      // label line
-      ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-      ctx.textBaseline = 'top';
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#5d7d70';
-      ctx.fillText(p.label + ' · ' + ((p.value / total) * 100).toFixed(0) + '%', 0, y + 2);
-
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#0b3d2e';
-      ctx.fillText(fmtNum(p.value), cssW, y + 2);
-
-      // bar
-      var barY = y + 20;
-      var barH = 12;
-
-      ctx.fillStyle = '#e9f3ee';
-      roundRect(ctx, 0, barY, cssW, barH, 6);
-      ctx.fill();
-
-      var w = Math.max(4, (p.value / max) * cssW);
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.arc(cx, cy, r, 0, Math.PI * 2, true);
+    ctx.fillStyle = "#e6f2ec";
+    ctx.fill();
+  } else {
+    parts.forEach(p => {
+      const sweep = (p.value / total) * Math.PI * 2;
+      if (sweep <= 0) return;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(angle) * R, cy + Math.sin(angle) * R);
+      ctx.arc(cx, cy, R, angle, angle + sweep);
+      ctx.arc(cx, cy, r, angle + sweep, angle, true);
+      ctx.closePath();
       ctx.fillStyle = p.color;
-      roundRect(ctx, 0, barY, w, barH, 6);
       ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      angle += sweep;
     });
   }
 
-  /* =====================================================================
-     7. EXAMPLE BUTTON
-     ===================================================================== */
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#0b3d2e";
+  ctx.font = "800 " + Math.round(cssSize * 0.11) + "px ui-sans-serif, system-ui, sans-serif";
+  ctx.fillText(taxPct.toFixed(0) + "%", cx, cy - cssSize * 0.03);
+  ctx.fillStyle = "#5b7d70";
+  ctx.font = "700 " + Math.round(cssSize * 0.048) + "px ui-sans-serif, system-ui, sans-serif";
+  ctx.fillText("is tax", cx, cy + cssSize * 0.07);
+}
 
-  function loadExample() {
-    $('makeSel').value = 'Mercedes';
-    fillModels();
-    $('modelSel').value = 'GLC 300 4MATIC Coupe';
-    $('yearSel').value = '2024';
-    $('crsp').value = 20362827;
-    $('engineCc').value = 2000;
-    $('fuelSel').value = 'petrol';
-    $('priceUsd').value = 42000;
-    $('fx').value = 129.9;
-    $('shipUsd').value = 2200;
-    $('insPct').value = 1;
-
-    recalc();
-
-    $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+/* ---------- example / reset ---------- */
+function loadExample() {
+  $("#make").value = "Mercedes";
+  fillModels("Mercedes");
+  $("#model").value = "GLC 300 4MATIC Coupe";
+  $("#year").value = 2024;
+  $("#crsp").value = 20362827;
+  $("#cc").value = 1999;
+  $("#fuel").value = "petrol";
+  $("#priceUsd").value = 45000;
+  $("#fx").value = DEFAULTS.fx;
+  $("#shipUsd").value = DEFAULTS.shippingUsd;
+  $("#insPct").value = DEFAULTS.insurancePct;
+  $("#clearing").value = DEFAULTS.clearing;
+  $("#port").value = DEFAULTS.port;
+  $("#kebs").value = DEFAULTS.kebs;
+  $("#ntsa").value = DEFAULTS.ntsa;
+  $("#transport").value = DEFAULTS.transport;
+  render();
+  if (window.innerWidth < 980) {
+    $("#results-card").scrollIntoView({ behavior: "smooth", block: "start" });
   }
+}
 
-  /* =====================================================================
-     8. QUOTE MODAL / WHATSAPP
-     ===================================================================== */
+function resetAll() {
+  $("#make").value = "Toyota";
+  fillModels("Toyota");
+  $("#model").value = "Harrier 2.0";
+  $("#year").value = 2020;
+  $("#priceUsd").value = DEFAULTS.priceUsd;
+  $("#fx").value = DEFAULTS.fx;
+  $("#shipUsd").value = DEFAULTS.shippingUsd;
+  $("#insPct").value = DEFAULTS.insurancePct;
+  $("#clearing").value = DEFAULTS.clearing;
+  $("#port").value = DEFAULTS.port;
+  $("#kebs").value = DEFAULTS.kebs;
+  $("#ntsa").value = DEFAULTS.ntsa;
+  $("#transport").value = DEFAULTS.transport;
+  applyModel();
+  render();
+}
 
-  function carDescription(inp) {
-    var model = (inp.model === OTHER_MODEL) ? '(model not listed)' : inp.model;
-    return inp.year + ' ' + inp.make + ' ' + model +
-           ' — ' + inp.fuel + ', ' + inp.cc + 'cc';
-  }
+/* ---------- quote modal ---------- */
+function buildCarSummary() {
+  const i = readInputs();
+  const d = calc(i);
+  const lines = [
+    "New quote request from KenyaImport",
+    "",
+    "Car: " + i.make + " " + i.model + " (" + i.year + ")",
+    "Engine: " + nfK.format(i.cc) + "cc " + i.fuel,
+    "KRA CRSP (from my calculator): " + ksh(i.crsp),
+    "Car price FOB: " + usd(i.priceUsd),
+    "Shipping: " + usd(i.shipUsd),
+    "Exchange rate: " + i.fx + " KSh/USD",
+    "",
+    "Customs value (est.): " + ksh(d.customsValue),
+    "KRA taxes (est.): " + ksh(d.totalTax),
+    "Total landed cost (est.): " + ksh(d.total),
+    "",
+    "Please send me a firm quote."
+  ];
+  return lines.join("\n");
+}
 
-  function updateWaLink() {
-    var inp = readInputs();
-    var c = calculate(inp);
-    var name = $('qName').value.trim();
-    var phone = $('qPhone').value.trim();
+function openQuote() {
+  $("#qDetails").value = buildCarSummary();
+  $("#quoteModal").classList.add("open");
+  setTimeout(() => $("#qName").focus(), 60);
+}
+function closeQuote() {
+  $("#quoteModal").classList.remove("open");
+}
 
-    var lines = [
-      'Hi, I would like a quote to import a car into Kenya.',
-      '',
-      'Name: ' + (name || '-'),
-      'My WhatsApp: ' + (phone || '-'),
-      'Car: ' + carDescription(inp),
-      'KRA CRSP used: KSh ' + fmtNum(inp.crsp),
-      'Car price FOB: USD ' + fmtNum(inp.fobUsd),
-      'Shipping: USD ' + fmtNum(inp.shipUsd),
-      'Estimated landed cost (KenyaImport): KSh ' + fmtNum(c.landed),
-      '',
-      'Please confirm the taxes and the final total before I pay a deposit.'
-    ];
+function sendQuote(e) {
+  e.preventDefault();
+  const name = $("#qName").value.trim();
+  const phone = $("#qPhone").value.trim();
+  if (!name || !phone) return;
 
-    $('waLink').href = 'https://wa.me/' + WHATSAPP_NUMBER +
-      '?text=' + encodeURIComponent(lines.join('\n'));
-  }
+  const details = $("#qDetails").value.trim();
+  const msg =
+    "Hello, my name is " + name + " (WhatsApp: " + phone + ").\n\n" +
+    details + "\n\nSent from KenyaImport.";
 
-  function openQuote() {
-    var inp = readInputs();
-    var c = calculate(inp);
+  const digits = String(WHATSAPP_NUMBER).replace(/\D/g, "");
+  const url = "https://wa.me/" + digits + "?text=" + encodeURIComponent(msg);
+  window.open(url, "_blank", "noopener");
+  closeQuote();
+}
 
-    $('qSummary').textContent =
-      carDescription(inp) + '\n' +
-      'CRSP: KSh ' + fmtNum(inp.crsp) + '\n' +
-      'FOB: USD ' + fmtNum(inp.fobUsd) + '  ·  Shipping: USD ' + fmtNum(inp.shipUsd) + '\n' +
-      'Estimated landed cost: KSh ' + fmtNum(c.landed);
+/* ---------- wiring ---------- */
+function bindEvents() {
+  $("#make").addEventListener("change", () => {
+    fillModels($("#make").value);
+    applyModel();
+    render();
+  });
 
-    $('modal').hidden = false;
-    document.body.style.overflow = 'hidden';
-    updateWaLink();
-  }
+  $("#model").addEventListener("change", () => {
+    applyModel();
+    render();
+  });
 
-  function closeQuote() {
-    $('modal').hidden = true;
-    document.body.style.overflow = '';
-  }
+  // every other input recalculates live
+  document.querySelectorAll("#form-card input, #form-card select").forEach(el => {
+    if (el.id === "make" || el.id === "model") return;
+    el.addEventListener("input", render);
+    el.addEventListener("change", render);
+  });
 
-  /* =====================================================================
-     9. WIRING
-     ===================================================================== */
+  $("#exampleBtn").addEventListener("click", loadExample);
+  $("#resetBtn").addEventListener("click", resetAll);
 
-  function bind() {
-    // dependent dropdowns
-    $('makeSel').addEventListener('change', fillModels);
-    $('modelSel').addEventListener('change', applyModelDefaults);
+  $("#quoteBtn").addEventListener("click", openQuote);
+  $("#closeModal").addEventListener("click", closeQuote);
+  $("#quoteModal").addEventListener("click", (e) => {
+    if (e.target.id === "quoteModal") closeQuote();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeQuote();
+  });
+  $("#quoteForm").addEventListener("submit", sendQuote);
 
-    // live recalculation on every input in the calculator
-    var fields = document.querySelectorAll('#calc input, #calc select');
-    Array.prototype.forEach.call(fields, function (el) {
-      el.addEventListener('input', recalc);
-      el.addEventListener('change', recalc);
-    });
+  // redraw the chart when the layout changes
+  let rAF = null;
+  window.addEventListener("resize", () => {
+    if (rAF) cancelAnimationFrame(rAF);
+    rAF = requestAnimationFrame(render);
+  });
+}
 
-    // buttons
-    $('exampleBtn').addEventListener('click', loadExample);
-    $('quoteBtn').addEventListener('click', openQuote);
-    $('closeModal').addEventListener('click', closeQuote);
-    $('modal').addEventListener('click', function (e) {
-      if (e.target === $('modal')) closeQuote();
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !$('modal').hidden) closeQuote();
-    });
+/* ---------- init ---------- */
+(function init() {
+  buildCarBackground();
+  fillMakes();
+  fillYears();
+  fillModels("Toyota");
+  $("#model").value = "Harrier 2.0";
+  $("#year").value = 2020;
 
-    // whatsapp message updates as the user types
-    $('qName').addEventListener('input', updateWaLink);
-    $('qPhone').addEventListener('input', updateWaLink);
+  $("#priceUsd").value = DEFAULTS.priceUsd;
+  $("#fx").value = DEFAULTS.fx;
+  $("#shipUsd").value = DEFAULTS.shippingUsd;
+  $("#insPct").value = DEFAULTS.insurancePct;
+  $("#clearing").value = DEFAULTS.clearing;
+  $("#port").value = DEFAULTS.port;
+  $("#kebs").value = DEFAULTS.kebs;
+  $("#ntsa").value = DEFAULTS.ntsa;
+  $("#transport").value = DEFAULTS.transport;
 
-    // chart is canvas — redraw when the viewport changes
-    var resizeTimer = null;
-    window.addEventListener('resize', function () {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(recalc, 150);
-    });
-  }
-
-  /* =====================================================================
-     10. GO
-     ===================================================================== */
-
-  initForm();
-  bind();
-  recalc();
+  applyModel();
+  bindEvents();
+  render();
 })();
 </script>
 </body>
